@@ -27,6 +27,16 @@ lang: en-GB
 bibliography: references.bib
 csl: {{csl}}
 link-citations: true
+filters:
+  - abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
+abbr-list:             # add yours (SHORT: Full name); delete the examples you do not use
+  DAG: Directed acyclic graph
+  DiD: Difference-in-differences
+  IV: Instrumental variable
+  OLS: Ordinary least squares
+  RDD: Regression discontinuity design
+  RQ: Research question
+  SD: Standard deviation
 format:
   wordcount-pdf:   # pdf + the word count printed under the title (extension in _extensions/)
     documentclass: article
@@ -326,6 +336,11 @@ modelsummary::modelsummary(
 [Return to the opening puzzle from the introduction and resolve it in light of your findings. One to two memorable sentences. Avoid cliches like 'More research is needed.']
 
 {{< pagebreak >}}
+
+# Abbreviations {.unnumbered}
+
+::: {#abbreviations}
+:::
 
 # References {.unnumbered}
 

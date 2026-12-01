@@ -43,6 +43,7 @@ my_paper/
 │   ├── references.bib   export from Zotero (Better BibTeX)
 │   ├── apa.csl          APA 7th reference style
 │   ├── header.tex       the LaTeX look
+│   ├── abbreviations.lua  abbreviations: hover = full name
 │   └── _extensions/     word count
 ├── 6_archives/          old stuff
 ├── renv/                pinned package versions
@@ -55,6 +56,7 @@ open `5_docs/main.qmd`, write, click **Render**. you get `main.pdf` with:
 
 - references in **APA** (`apa.csl`), from `references.bib`: cite with `@author2020`
 - the **word count** under the title, updated at every render (body only: no abstract, notes, references)
+- **abbreviations** as links: list them once under `abbr-list:` in the YAML (`OLS: Ordinary least squares`); in the text, hovering over OLS shows the full name, clicking jumps to the table of abbreviations, built automatically before the references
 - tables and numbers computed by R at render time: never stale
 
 the example tables need `install.packages(c("dplyr", "modelsummary"))` once. everything in `[...]` is writing guidance to replace; `\todo{...}` prints in red, search "todo" before submitting. example figures (`example_*.pdf`, from `dplyr::starwars`) are there so nothing starts blank: replace them with yours.
@@ -90,6 +92,7 @@ existing files are never overwritten.
 | you write | Markdown (+ LaTeX when needed) | LaTeX |
 | references | `apa.csl` | biblatex `apa` |
 | word count | automatic, under the title | by hand |
+| abbreviations | hover tooltip + automatic table (`abbr-list:`) | by hand |
 | tables, numbers in the text | computed by R at render: never stale | written by your scripts, or copied by hand |
 | to PDF | Render button | `compile_paper("5_docs")` |
 | look | `header.tex`: same as the LaTeX paper | `preamble.tex` |
@@ -102,7 +105,7 @@ existing files are never overwritten.
 |----|----|
 | `R/create_project.R` | `create_project()` and its layout helpers |
 | `R/create_paper.R` | `create_paper()`, `compile_paper()` |
-| `inst/templates/paper/quarto/` | `research.qmd`, `software.qmd`, `header.tex` (LaTeX look), `apa.csl` (CC BY-SA, CSL project), `_extensions/` (word count, MIT, by Andrew Heiss) |
+| `inst/templates/paper/quarto/` | `research.qmd`, `software.qmd`, `header.tex` (LaTeX look), `abbreviations.lua` (abbreviation tooltips + table), `apa.csl` (CC BY-SA, CSL project), `_extensions/` (word count, MIT, by Andrew Heiss) |
 | `inst/templates/paper/preamble.tex` | LaTeX packages and title block, shared by both LaTeX papers |
 | `inst/templates/paper/research.tex`, `software.tex` | LaTeX bodies |
 | `inst/templates/paper/figures/` | example figures copied into new papers |

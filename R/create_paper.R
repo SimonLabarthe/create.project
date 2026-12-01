@@ -33,7 +33,10 @@
 #'   Markdown, tables and numbers computed by R when the paper is rendered.
 #'   comes with `header.tex` (same look as the LaTeX paper), `apa.csl`
 #'   (reference style) and the `wordcount` extension in `_extensions/`
-#'   (prints the word count under the title). render it with the Render
+#'   (prints the word count under the title) and `abbreviations.lua`: every
+#'   abbreviation listed under `abbr-list:` in the YAML becomes a link whose
+#'   full name shows on mouse hover, pointing to the table of abbreviations
+#'   built automatically before the references. render it with the Render
 #'   button in RStudio.
 #'
 #' * `type = "research"`: empirical social science (theory, hypotheses,
@@ -106,9 +109,10 @@ create_paper <- function(dir         = "5_docs",
       # subtitle is now passed on (it was dropped before)
       values <- quarto_values(title, subtitle, author, thanks, if (is.null(date)) "today" else date,
                               bib_style, figures_dir, repo_url, package)
-      # the LaTeX look (header.tex), the APA reference style (apa.csl) and
-      # the word count extension (format: wordcount-pdf)
-      support <- c("header.tex", if (bib_style == "apa") "apa.csl")
+      # the LaTeX look (header.tex), the APA reference style (apa.csl),
+      # the abbreviation links (abbreviations.lua: hover = full name, click =
+      # the table) and the word count extension (format: wordcount-pdf)
+      support <- c("header.tex", "abbreviations.lua", if (bib_style == "apa") "apa.csl")
       file.copy(system.file("templates", "paper", "quarto", support, package = "create.project"),
                 dir, overwrite = FALSE)
       if (!dir.exists(file.path(dir, "_extensions"))) {

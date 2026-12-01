@@ -70,7 +70,10 @@ compile it with \code{\link[=compile_paper]{compile_paper()}}, not RStudio's "Co
 Markdown, tables and numbers computed by R when the paper is rendered.
 comes with \code{header.tex} (same look as the LaTeX paper), \code{apa.csl}
 (reference style) and the \code{wordcount} extension in \verb{_extensions/}
-(prints the word count under the title). render it with the Render
+(prints the word count under the title) and \code{abbreviations.lua}: every
+abbreviation listed under \verb{abbr-list:} in the YAML becomes a link whose
+full name shows on mouse hover, pointing to the table of abbreviations
+built automatically before the references. render it with the Render
 button in RStudio.
 \item \code{type = "research"}: empirical social science (theory, hypotheses,
 research design, results, robustness).

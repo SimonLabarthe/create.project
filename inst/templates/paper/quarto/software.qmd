@@ -25,6 +25,12 @@ lang: en-GB
 bibliography: references.bib
 csl: {{csl}}
 link-citations: true
+filters:
+  - abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
+abbr-list:             # add yours (SHORT: Full name); delete the examples you do not use
+  API: Application programming interface
+  CRAN: Comprehensive R Archive Network
+  DOI: Digital object identifier
 format:
   wordcount-pdf:   # pdf + the word count printed under the title (extension in _extensions/)
     documentclass: article
@@ -185,6 +191,11 @@ library({{package}})
 [People, funding, and the packages this one builds on.]
 
 {{< pagebreak >}}
+
+# Abbreviations {.unnumbered}
+
+::: {#abbreviations}
+:::
 
 # References {.unnumbered}
 

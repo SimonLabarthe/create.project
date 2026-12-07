@@ -6,15 +6,37 @@
 % =====================================================================
 
 % ---- Fonts, spacing -------------------------------------------------
-\usepackage{lmodern}            % vector version of the default font
-\usepackage{microtype}          % better spacing and line breaks, for free
+\usepackage{lmodern}  % vector version of the default font
+\usepackage{microtype}% better spacing and line breaks, for free
 \usepackage{setspace}
 \onehalfspacing
 
 % ---- Figures, tables ------------------------------------------------
-\usepackage{tikz}               % diagrams written in LaTeX (see the DAG in main.qmd)
+\usepackage{tikz}     % diagrams written in LaTeX (see the DAG in main.qmd)
 \usetikzlibrary{positioning, arrows.meta}
 \usepackage{caption}
 \captionsetup{font=small, labelfont=bf}
-\usepackage{float}              % [H] placement when you really need it
-\usepackage{pdflscape}          % \begin{landscape} for wide tables
+\usepackage{float}    % [H] placement when you really need it
+\usepackage{pdflscape}% \begin{landscape} for wide tables
+
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\usetikzlibrary{decorations.pathreplacing,arrows.meta}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\newcommand{\pline}[1]{\par\smallskip\begin{center}\begin{tikzpicture}[x=11cm,y=1cm,font=\small]
+  \draw[thick] (0,0) -- (1,0);
+  \draw (0,0.12) -- (0,-0.12) node[below] {$0$};
+  \draw (1,0.12) -- (1,-0.12) node[below] {$1$};
+  #1
+\end{tikzpicture}\end{center}\par\smallskip}
+\newcommand{\cand}[3][black]{\fill[#1] (#2,0) circle (2.2pt); \node[above,#1] at (#2,0.08) {#3};}
+\newcommand{\tck}[2]{\draw (#1,0.12) -- (#1,-0.12) node[below] {#2};}
+\newcommand{\shr}[3]{\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (#1,-0.55) -- (#2,-0.55) node[midway,below=3pt] {#3};}
+\newcommand{\dev}[3]{\draw[-{Stealth},thick,gray] (#1,0.55) to[bend left=25] node[midway,above] {#3} (#2,0.55);}

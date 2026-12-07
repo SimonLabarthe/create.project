@@ -73,8 +73,10 @@ comes with \code{header.tex} (same look as the LaTeX paper), \code{apa.csl}
 (prints the word count under the title) and \code{abbreviations.lua}: every
 abbreviation listed under \verb{abbr-list:} in the YAML becomes a link whose
 full name shows on mouse hover, pointing to the table of abbreviations
-built automatically before the references. render it with the Render
-button in RStudio.
+built automatically before the references. \code{section-words.lua} prints
+the words per section and subsection in the terminal at every render,
+next to the targets written as \verb{<!-- (~240-300 words) -->} comments.
+render it with the Render button in RStudio.
 \item \code{type = "research"}: empirical social science (theory, hypotheses,
 research design, results, robustness).
 \item \code{type = "software"}: a paper introducing an R package (statement of

@@ -28,6 +28,8 @@ bibliography: references.bib
 csl: {{csl}}
 link-citations: true
 filters:
+  - at: pre-quarto      # words per section and subsection, printed in the terminal at every render
+    path: section-words.lua
   - abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
 abbr-list:             # add yours (SHORT: Full name); delete the examples you do not use
   DAG: Directed acyclic graph

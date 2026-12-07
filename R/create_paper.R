@@ -36,8 +36,10 @@
 #'   (prints the word count under the title) and `abbreviations.lua`: every
 #'   abbreviation listed under `abbr-list:` in the YAML becomes a link whose
 #'   full name shows on mouse hover, pointing to the table of abbreviations
-#'   built automatically before the references. render it with the Render
-#'   button in RStudio.
+#'   built automatically before the references. `section-words.lua` prints
+#'   the words per section and subsection in the terminal at every render,
+#'   next to the targets written as `<!-- (~240-300 words) -->` comments.
+#'   render it with the Render button in RStudio.
 #'
 #' * `type = "research"`: empirical social science (theory, hypotheses,
 #'   research design, results, robustness).
@@ -111,8 +113,9 @@ create_paper <- function(dir         = "5_docs",
                               bib_style, figures_dir, repo_url, package)
       # the LaTeX look (header.tex), the APA reference style (apa.csl),
       # the abbreviation links (abbreviations.lua: hover = full name, click =
-      # the table) and the word count extension (format: wordcount-pdf)
-      support <- c("header.tex", "abbreviations.lua", if (bib_style == "apa") "apa.csl")
+      # the table), the words per section (section-words.lua, printed when
+      # rendering) and the word count extension (format: wordcount-pdf)
+      support <- c("header.tex", "abbreviations.lua", "section-words.lua", if (bib_style == "apa") "apa.csl")
       file.copy(system.file("templates", "paper", "quarto", support, package = "create.project"),
                 dir, overwrite = FALSE)
       if (!dir.exists(file.path(dir, "_extensions"))) {

@@ -47,6 +47,10 @@ renv, paper in \verb{5_docs/}.
 \details{
 both get DESCRIPTION, MIT license, README, ignore files and a first git
 commit on \code{main}. every step skips what already exists.
+
+each successful call adds 1 to an anonymous public counter shown on the
+GitHub README (no data is sent, only the hit). turn it off with
+\code{options(create.project.count = FALSE)}.
 }
 \examples{
 \dontrun{

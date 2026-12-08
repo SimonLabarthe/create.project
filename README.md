@@ -1,5 +1,7 @@
 # create.project
 
+![projects created](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fabacus.jasoncameron.dev%2Fget%2Fsimonlabarthe-create-project%2Fprojects&query=%24.value&label=projects%20created&color=blue&cacheSeconds=3600)
+
 a whole research project (folders, renv, git, a paper with APA references and an automatic word count) in one line.
 
 ## 1. start a project: one line
@@ -29,6 +31,7 @@ that's it: no file to save, no `library()`. Enter alone takes the default (the c
 - what you write in the call is not asked: `create_project("C:/.../my_paper", type = "research")` only asks Quarto and GitHub. in a script (not the console) nothing is asked and the defaults are used.
 - run the same line again for every new project: `install_github()` skips the download when nothing changed on GitHub, and picks up the latest version when something did.
 - first time on a computer: it also tells renv to keep package libraries out of OneDrive (it adds `RENV_PATHS_LIBRARY_ROOT` to your `~/.Renviron`). nothing to do by hand.
+- every successful `create_project()` adds 1 to the **projects created** counter at the top of this page: one anonymous request, nothing about you or your project is sent. to opt out: `options(create.project.count = FALSE)` before the call.
 
 ## 2. what you get
 

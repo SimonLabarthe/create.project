@@ -1,3 +1,5 @@
+-- word count of the paper, by Andrew Heiss and Justin Landis (MIT license), v1.8.0
+-- https://github.com/andrewheiss/quarto-wordcount
 
 as_str = function(meta_value, name)
   if (meta_value == nil) then

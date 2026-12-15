@@ -32,6 +32,8 @@ create_project(
 
 \item{format}{the paper: "quarto" (main.qmd, default: APA references
 via apa.csl + automatic word count) or "latex" (main.tex), see \code{\link[=create_paper]{create_paper()}}}
+
+\item{ask}{TRUE asks for the arguments you did not give (default in the console)}
 }
 \value{
 the project path, invisibly
@@ -47,6 +49,16 @@ renv, paper in \verb{5_docs/}.
 \details{
 both get DESCRIPTION, MIT license, README, ignore files and a first git
 commit on \code{main}. every step skips what already exists.
+
+both also get \code{project_tools.R} (in \verb{R/}, or \verb{data-raw/} for a package), with
+two functions that work without this package:
+\itemize{
+\item \code{update_readme()} rewrites the automatic part of README.md: abstract of the
+paper, last modified files, folder structure. research projects call it at
+the end of \verb{2_scripts/00_run_all.R}.
+\item \code{clean_project()} deletes the default folders that were never used (run it
+once, at the very end).
+}
 
 each successful call adds 1 to an anonymous public counter shown on the
 GitHub README (no data is sent, only the hit). turn it off with

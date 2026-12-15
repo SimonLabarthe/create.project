@@ -1,5 +1,8 @@
+-- word count of the paper, by Andrew Heiss and Justin Landis (MIT license), v1.8.0
+-- https://github.com/andrewheiss/quarto-wordcount
 -- Check if a citekey looks like a crossref
 function is_crossref(id, meta)
+  id = id:lower()   -- added: @Sec-intro (capital: start of a sentence) is a crossref too
   -- These are all of Quarto's built-in crossref prefixes: 
   -- https://quarto.org/docs/authoring/cross-references.html#reserved-prefixes
   -- 

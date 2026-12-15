@@ -19,37 +19,43 @@ abstract: |
   [1 sentence: availability: open source, license, where to get it]
 
   `\medskip\noindent`{=latex} **Keywords:** R, [domain], [Keyword 3], [Keyword 4], reproducibility
-
-  {{< pagebreak >}}
 lang: en-GB
 bibliography: references.bib
 csl: {{csl}}
 link-citations: true
+citeproc: false        # done by wordcount/citeproc.lua, to count the citations as printed
+shortcodes:
+  - main_files/wordcount/words.lua
 filters:
-  - at: pre-quarto      # words per section and subsection, printed in the terminal at every render
-    path: section-words.lua
-  - abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
+  - at: pre-quarto     # total word count, printed under the title
+    path: main_files/wordcount/citeproc.lua
+  - at: pre-quarto
+    path: main_files/wordcount/wordcount.lua
+  - at: pre-quarto     # words per section, printed in the terminal at every render
+    path: main_files/section-words.lua
+  - main_files/abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
 abbr-list:             # add yours (SHORT: Full name); delete the examples you do not use
   API: Application programming interface
   CRAN: Comprehensive R Archive Network
   DOI: Digital object identifier
 format:
-  wordcount-pdf:   # pdf + the word count printed under the title (extension in _extensions/)
+  pdf:                 # look: main_files/header.tex (link colours, margins, fonts, spacing)
     documentclass: article
     papersize: a4
     fontsize: 11pt
-    geometry: [top=3cm, bottom=3cm, left=3cm, right=3cm]
     pdf-engine: pdflatex
+    latex-min-runs: 3  # right page numbers in the table of contents
     number-sections: true
-    colorlinks: true
-    linkcolor: 'blue!50!black'
-    citecolor: 'blue!50!black'
-    urlcolor: 'red!60!black'
+    toc: true
+    toc-depth: 2
     fig-pos: htbp
-    include-in-header:
-      - header.tex
-      - text: |
-          \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}   % delete before submitting
+    default-image-extension: pdf
+    include-in-header: main_files/header.tex
+  docx:                # look: main_files/reference.docx (change its styles in Word)
+    reference-doc: main_files/reference.docx
+    number-sections: true
+    toc: false
+    default-image-extension: png   # Word cannot show PDF figures: save yours in both formats
 execute:
   echo: false      # show results, not code
   warning: false
@@ -59,12 +65,7 @@ editor:
     wrap: sentence # visual editor: one sentence per line (cleaner diffs)
 ---
 
-```{r}
-#| output: asis
-# table of contents on its own page: delete this chunk if you do not want one
-if (knitr::is_latex_output()) {
-  cat("\\tableofcontents\n\\newpage\n")}
-```
+{{< pagebreak >}}
 
 <!-- ===================================================================== -->
 # Introduction {#sec-intro}
@@ -164,7 +165,7 @@ library({{package}})
 ## Realistic Example
 \[A longer case that mirrors real use: options, combinations of functions, edge cases. Show the output (table, figure, file tree) as in @fig-output.]
 
-![[Output of the realistic example] Example: a figure drawn in R]({{figures_dir}}example_duel.pdf){#fig-output width=80%}
+![[Output of the realistic example] Example: a figure drawn in R]({{figures_dir}}example_duel){#fig-output width=80%}
 
 <!-- ===================================================================== -->
 # Quality and Validation {#sec-quality}

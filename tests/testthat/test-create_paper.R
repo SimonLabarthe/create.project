@@ -44,14 +44,16 @@ test_that("quarto papers get main.qmd, the LaTeX header and the reference style"
   expect_true(any(grepl("{{< pagebreak >}}", qmd, fixed = TRUE)))
   # HERE: no ** around the title any more: your research.qmd template no longer makes it bold
   expect_true("title: 'X & Y: 50% of \\*the\\* story'" %in% qmd)
-  expect_true("csl: apa.csl" %in% qmd)
+  expect_true("csl: main_files/apa.csl" %in% qmd)
   expect_true("date: today" %in% qmd)
   expect_true(any(grepl("{{< words-body >}}", qmd, fixed = TRUE)))
-  expect_true(all(file.exists(file.path(dir, c("header.tex", "apa.csl", "references.bib", "abbreviations.lua", "section-words.lua")))))
-  expect_true(any(grepl("^  - abbreviations.lua", qmd)))
-  expect_true(any(grepl("^    path: section-words.lua", qmd)))
+  expect_true(all(file.exists(file.path(dir, c("references.bib", file.path("main_files", c("header.tex", "apa.csl", "reference.docx", "abbreviations.lua", "section-words.lua", "wordcount/wordcount.lua")))))))
+  expect_true(any(grepl("^  - main_files/abbreviations.lua", qmd)))
+  expect_true(any(grepl("^    path: main_files/section-words.lua", qmd)))
   expect_true("::: {#abbreviations}" %in% qmd)
-  expect_true(file.exists(file.path(dir, "_extensions", "andrewheiss", "wordcount", "_extension.yml")))
+  # nothing else next to the paper, and the look is in header.tex, not in the YAML
+  expect_setequal(list.files(dir), c("main.qmd", "references.bib", "main_files"))
+  expect_false(any(grepl("linkcolor|geometry", qmd)))
   expect_false(file.exists(file.path(dir, "main.tex")))
 })
 
@@ -84,7 +86,7 @@ test_that("other reference styles are downloaded from the Zotero repository", {
   dir <- withr::local_tempdir()
   create_paper(dir, bib_style = "chicago-author-date", format = "quarto")
   expect_true("csl: https://www.zotero.org/styles/chicago-author-date" %in% readLines(file.path(dir, "main.qmd")))
-  expect_false(file.exists(file.path(dir, "apa.csl")))
+  expect_false(file.exists(file.path(dir, "main_files", "apa.csl")))
 })
 
 # HERE: new test, with no format given you get quarto + apa.csl + the word count
@@ -92,10 +94,9 @@ test_that("by default: quarto paper with apa.csl and the word count extension", 
   dir <- withr::local_tempdir()
   create_paper(dir)
   qmd <- readLines(file.path(dir, "main.qmd"))
-  expect_true("csl: apa.csl" %in% qmd)
-  expect_true(any(grepl("wordcount-pdf:", qmd, fixed = TRUE)))
-  expect_true(file.exists(file.path(dir, "apa.csl")))
-  expect_true(dir.exists(file.path(dir, "_extensions", "andrewheiss", "wordcount")))
+  expect_true("csl: main_files/apa.csl" %in% qmd)
+  expect_true(any(grepl("main_files/wordcount/wordcount.lua", qmd, fixed = TRUE)))
+  expect_true(file.exists(file.path(dir, "main_files", "apa.csl")))
   expect_false(file.exists(file.path(dir, "main.tex")))
 })
 

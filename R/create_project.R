@@ -8,6 +8,14 @@
 #' both get DESCRIPTION, MIT license, README, ignore files and a first git
 #' commit on `main`. every step skips what already exists.
 #'
+#' both also get `project_tools.R` (in `R/`, or `data-raw/` for a package), with
+#' two functions that work without this package:
+#' * `update_readme()` rewrites the automatic part of README.md: abstract of the
+#'   paper, last modified files, folder structure. research projects call it at
+#'   the end of `2_scripts/00_run_all.R`.
+#' * `clean_project()` deletes the default folders that were never used (run it
+#'   once, at the very end).
+#'
 #' each successful call adds 1 to an anonymous public counter shown on the
 #' GitHub README (no data is sent, only the hit). turn it off with
 #' `options(create.project.count = FALSE)`.
@@ -21,6 +29,7 @@
 #'   (needs a token once: `usethis::create_github_token()`)
 #' @param format         the paper: "quarto" (main.qmd, default: APA references
 #'   via apa.csl + automatic word count) or "latex" (main.tex), see [create_paper()]
+#' @param ask            TRUE asks for the arguments you did not give (default in the console)
 #' @return the project path, invisibly
 #' @export
 #' @examples
@@ -90,7 +99,7 @@ create_project <- function(path,
   usethis::use_mit_license(author)
 
   if (type == "research") {
-    research_layout(author)
+    research_layout(author, format)
     create_paper(dir = "5_docs", type = "research", title = title, author = author, email = email,
                  figures_dir = "../4_outputs/figures/", repo_url = repo_url, format = format)
   } else {
@@ -98,7 +107,12 @@ create_project <- function(path,
     create_paper(dir = "paper", type = "software", title = title, author = author, email = email,
                  figures_dir = "figures/", repo_url = repo_url, package = pkg, format = format)
   }
-  write_readme(type, name, repo_url, format)
+  tools <- if (type == "research") "R/project_tools.R" else "data-raw/project_tools.R"
+  fs::dir_create(dirname(tools))
+  if (!file.exists(tools)) {
+    file.copy(system.file("templates", "project_tools.R", package = "create.project", mustWork = TRUE), tools)
+  }
+  write_readme(type, name, repo_url)
 
   if (type == "research" && !dir.exists("renv")) {
     renv::init(project = ".", bare = TRUE, restart = FALSE, load = FALSE)
@@ -108,6 +122,7 @@ create_project <- function(path,
     gert::git_init(".")
     gert::git_config_set("user.name",  author)
     gert::git_config_set("user.email", email)
+    refresh_readme(tools)
     gert::git_add(".")
     gert::git_commit("chore: initial project scaffold")
     if (gert::git_branch() == "master") gert::git_branch_move("master", "main")
@@ -132,11 +147,19 @@ count_use <- function(url = "https://abacus.jasoncameron.dev/hit/simonlabarthe-c
   invisible(!inherits(ok, "try-error"))
 }
 
-latex_junk <- c("*.aux", "*.log", "*.out", "*.toc", "*.bbl", "*.bcf", "*.blg",
-                "*.run.xml", "*.fls", "*.fdb_latexmk", "*.synctex.gz",
-                ".quarto/", "*_files/")
+# fills the automatic part of README.md for the first time, with the project's own update_readme()
+refresh_readme <- function(tools) {
+  env <- new.env(parent = globalenv())
+  sys.source(tools, envir = env)
+  env$update_readme(".")
+}
 
-research_layout <- function(author) {
+# 5_docs/main_files/ holds the support files of the paper: only what Quarto writes into it is ignored
+latex_junk <- c("*.aux", "*.log", "*.out", "*.toc", "*.bbl", "*.bcf", "*.blg",
+                "*.run.xml", "*.upa", "*.upb", "*.fls", "*.fdb_latexmk", "*.synctex.gz",
+                ".quarto/", "**/*_files/figure-*/", "**/*_files/libs/", "**/*_files/mediabag/")
+
+research_layout <- function(author, format) {
   fs::dir_create(c("1_raw_data", "2_scripts", "3_derived_data",
                    "4_outputs/figures", "4_outputs/tables", "5_docs", "6_archives"))
 
@@ -153,9 +176,43 @@ research_layout <- function(author) {
                        paste("# created:", Sys.Date()), ""))
   }
 
-  usethis::use_git_ignore(c("1_raw_data/", "3_derived_data/", "4_outputs/", "*.pdf"))
+  write_if_missing("2_scripts/00_run_all.R", run_all_script(author, format))
+
+  usethis::use_git_ignore(c("1_raw_data/", "3_derived_data/", "4_outputs/", "*.pdf", "5_docs/*.docx"))
   usethis::use_build_ignore(c("1_raw_data", "2_scripts", "3_derived_data",
                               "4_outputs", "5_docs", "6_archives"))
+}
+
+run_all_script <- function(author, format) {
+  c("# run everything: scripts, paper, README.md",
+    paste("# author:", author),
+    paste("# created:", Sys.Date()),
+    "# open the .Rproj first, then: source(\"2_scripts/00_run_all.R\")",
+    "",
+    "# scripts 01, 02, ... in numeric order",
+    "scripts <- list.files(\"2_scripts\", pattern = \"^[0-9]{2}_.*[.]R$\", full.names = TRUE)",
+    "for (script in setdiff(scripts, \"2_scripts/00_run_all.R\")) source(script)",
+    "",
+    "# paper",
+    if (format == "quarto") c(
+      "# needs once: renv::install(c(\"quarto\", \"rmarkdown\", \"dplyr\", \"modelsummary\"))",
+      "quarto::quarto_render(\"5_docs/main.qmd\", output_format = \"pdf\")",
+      "# quarto::quarto_render(\"5_docs/main.qmd\", output_format = \"docx\")   # Word version"
+    ) else c(
+      "# needs once: renv::install(\"tinytex\")",
+      "local({",
+      "  owd <- setwd(\"5_docs\")",
+      "  on.exit(setwd(owd))",
+      "  tinytex::latexmk(\"main.tex\", bib_engine = \"biber\")",
+      "})"
+    ),
+    "",
+    "# README.md: abstract, last progress, structure",
+    "source(\"R/project_tools.R\")",
+    "update_readme()",
+    "",
+    "# once, when the project is finished: delete the default folders you never used",
+    "# clean_project()")
 }
 
 package_layout <- function() {
@@ -181,22 +238,24 @@ package_layout <- function() {
   write_if_missing("inst/CITATION", "citation(auto = meta)")
 
   usethis::use_build_ignore("paper")
-  usethis::use_git_ignore("paper/*.pdf")
+  usethis::use_git_ignore(c("paper/*.pdf", "paper/*.docx"))
 }
 
-write_readme <- function(type, name, repo_url, format) {
+write_readme <- function(type, name, repo_url) {
   body <- if (type == "research") {
-    c("## reproduce", "",
-      "1. `renv::restore()`",
-      "2. run the scripts in `2_scripts/` in numeric order",
-      if (format == "quarto") "3. render `5_docs/main.qmd`" else "3. compile `5_docs/main.tex` (with biber)")
+    c("## Reproduce", "",
+      sprintf("1. open `%s.Rproj`", name),
+      "2. `renv::restore()`",
+      "3. `source(\"2_scripts/00_run_all.R\")`: runs the scripts, renders the paper and updates this README")
   } else {
-    c("## install", "",
+    c("## Install", "",
       "```r",
       sprintf("remotes::install_github(\"%s\")", sub("^https://github.com/", "", repo_url)),
-      "```")
+      "```", "",
+      "Update this README: `source(\"data-raw/project_tools.R\"); update_readme()`")
   }
-  write_if_missing("README.md", c(paste("#", name), "", "[One line: what this is.]", "", body))
+  write_if_missing("README.md", c(paste("#", name), "", "[One line: what this is.]", "",
+                                  "<!-- AUTO:BEGIN -->", "<!-- AUTO:END -->", "", body))
 }
 
 ask_yes_no <- function(question, default = TRUE) {

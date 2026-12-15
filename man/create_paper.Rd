@@ -28,6 +28,8 @@ create_paper(
 
 \item{title}{paper title}
 
+\item{subtitle}{paper subtitle}
+
 \item{author}{author name}
 
 \item{email}{author email, or NULL}
@@ -68,15 +70,17 @@ compile it with \code{\link[=compile_paper]{compile_paper()}}, not RStudio's "Co
 (the button runs BibTeX, so the references stay empty).
 \item \code{format = "quarto"}: \code{main.qmd} (\verb{inst/templates/paper/quarto/}), text in
 Markdown, tables and numbers computed by R when the paper is rendered.
-comes with \code{header.tex} (same look as the LaTeX paper), \code{apa.csl}
-(reference style) and the \code{wordcount} extension in \verb{_extensions/}
-(prints the word count under the title) and \code{abbreviations.lua}: every
-abbreviation listed under \verb{abbr-list:} in the YAML becomes a link whose
-full name shows on mouse hover, pointing to the table of abbreviations
-built automatically before the references. \code{section-words.lua} prints
-the words per section and subsection in the terminal at every render,
-next to the targets written as \verb{<!-- (~240-300 words) -->} comments.
-render it with the Render button in RStudio.
+everything it needs is in \verb{main_files/}: \code{header.tex} (look of the PDF:
+link colours, margins, fonts, spacing), \code{reference.docx} (look of the Word
+version), \code{apa.csl} (reference style), \verb{wordcount/} (word count under the
+title) and \code{abbreviations.lua}: every abbreviation listed under
+\verb{abbr-list:} in the YAML becomes a link whose full name shows on mouse
+hover, pointing to the table of abbreviations built automatically before
+the references. \code{section-words.lua} prints the words per section and
+subsection in the terminal at every render, next to the targets written
+as \verb{<!-- (~240-300 words) -->} comments.
+render it with the Render button in RStudio (its small arrow offers PDF
+or Word), or with \code{\link[=compile_paper]{compile_paper()}}.
 \item \code{type = "research"}: empirical social science (theory, hypotheses,
 research design, results, robustness).
 \item \code{type = "software"}: a paper introducing an R package (statement of

@@ -15,16 +15,21 @@ abstract: |
   [1 sentence: Contribution/implications]
 
   `\medskip\noindent`{=latex} **Keywords:** [Keyword 1], [Keyword 2], [Keyword 3], [Keyword 4], [Keyword 5]
-
-  {{< pagebreak >}}
 lang: en-GB
 bibliography: references.bib
 csl: {{csl}}
 link-citations: true
+citeproc: false        # done by wordcount/citeproc.lua, to count the citations as printed
+shortcodes:
+  - main_files/wordcount/words.lua
 filters:
-  - at: pre-quarto    
-    path: section-words.lua
-  - abbreviations.lua  
+  - at: pre-quarto     # total word count, printed under the title
+    path: main_files/wordcount/citeproc.lua
+  - at: pre-quarto
+    path: main_files/wordcount/wordcount.lua
+  - at: pre-quarto     # words per section, printed in the terminal at every render
+    path: main_files/section-words.lua
+  - main_files/abbreviations.lua   # abbreviations below become links: hover = full name, click = the table
 abbr-list:           
   DAG: Directed acyclic graph
   DiD: Difference-in-differences
@@ -34,23 +39,23 @@ abbr-list:
   RQ: Research question
   SD: Standard deviation
 format:
-  wordcount-pdf:   
+  pdf:                 # look: main_files/header.tex (link colours, margins, fonts, spacing)
     documentclass: article
     papersize: a4
     fontsize: 11pt
-    geometry: [top=3cm, bottom=3cm, left=3cm, right=3cm]
     pdf-engine: pdflatex
+    latex-min-runs: 3  # right page numbers in the table of contents
     number-sections: true
     toc: true
     toc-depth: 2
-    colorlinks: true
-    linkcolor: 'blue!60!green'
-    citecolor: 'blue!60!green'
-    urlcolor: 'blue!60!green'
     fig-pos: htbp
-    include-in-header:
-      - header.tex
-
+    default-image-extension: pdf
+    include-in-header: main_files/header.tex
+  docx:                # look: main_files/reference.docx (change its styles in Word)
+    reference-doc: main_files/reference.docx
+    number-sections: true
+    toc: false
+    default-image-extension: png   # Word cannot show PDF figures: save yours in both formats
 execute:
   echo: false     
   warning: false
@@ -60,12 +65,7 @@ editor:
     wrap: sentence 
 ---
 
-```{r}
-#| output: asis
-# table of contents on its own page: delete this chunk if you do not want one
-if (knitr::is_latex_output()) {
-  cat("\\tableofcontents\n\\newpage\n")}
-```
+{{< pagebreak >}}
 
 ```{r}
 #| label: setup
@@ -256,15 +256,18 @@ $$ {#eq-main}
 ```{r}
 #| label: tbl-results
 #| tbl-cap: "Main results (example)"
+pdf  <- knitr::is_latex_output()                # LaTeX in the table for the PDF, plain text for Word
+note <- "OLS, dependent variable: mass (kg). Data: dplyr::starwars, Jabba the Hutt excluded. Standard errors in parentheses."
+note <- paste(if (pdf) "\\textit{Note:}" else "Note:", note)
 modelsummary::modelsummary(
   models,
   fmt      = 2,                                 # 2 decimals
   coef_map = c(height = "Height (cm)", humanTRUE = "Human", masculineTRUE = "Masculine"),
   gof_map  = data.frame(raw   = c("nobs", "r.squared"),
-                        clean = c("N", "$R^2$"),
+                        clean = c("N", if (pdf) "$R^2$" else "R\u00b2"),
                         fmt   = c(0, 2)),
   stars    = c("*" = 0.1, "**" = 0.05, "***" = 0.01),
-  notes    = "\\textit{Note:} OLS, dependent variable: mass (kg). Data: \\texttt{dplyr::starwars}, Jabba the Hutt excluded. Standard errors in parentheses.",
+  notes    = note,
   escape   = FALSE                              # keep the LaTeX above ($R^2$, \textit)
 ) |>
   tinytable::theme_latex(resize_direction = "down")
@@ -272,7 +275,7 @@ modelsummary::modelsummary(
 
 \[Include at least one figure (coefficient plot, marginal effects, or discontinuity plot) to visualize the main result (@fig-main).]
 
-![[Visualization of main effects] Example: taller characters are heavier]({{figures_dir}}example_height_mass.pdf){#fig-main width=80%}
+![[Visualization of main effects] Example: taller characters are heavier]({{figures_dir}}example_height_mass){#fig-main width=80%}
 
 ## Tests of Alternative Hypotheses
 <!-- 25% of results -->
@@ -289,13 +292,13 @@ modelsummary::modelsummary(
 <!-- layout-ncol=2: two figures per row, each with its own (a), (b) caption -->
 ::: {#fig-grid layout-ncol=2}
 
-![The duel]({{figures_dir}}example_duel.pdf){#fig-duel}
+![The duel]({{figures_dir}}example_duel){#fig-duel}
 
-![Species]({{figures_dir}}example_species.pdf){#fig-species}
+![Species]({{figures_dir}}example_species){#fig-species}
 
-![Homeworlds]({{figures_dir}}example_homeworld.pdf){#fig-homeworld}
+![Homeworlds]({{figures_dir}}example_homeworld){#fig-homeworld}
 
-![Films per character]({{figures_dir}}example_films.pdf){#fig-films}
+![Films per character]({{figures_dir}}example_films){#fig-films}
 
 [Placebo tests in a 2 $\times$ 2 grid] Example: four figures, one caption each
 :::
@@ -390,7 +393,7 @@ It does not apply to our model, because $R$ is policy-motivated: we must solve f
 
 ## The 2024 configuration is not an equilibrium {#sec-2024}
 
-**Starting point.** Empirically, $x_D \neq x_R \neq x_{med}$$: the parties did not converge.
+**Starting point.** Empirically, $x_D \neq x_R \neq x_{med}$: the parties did not converge.
 At the same time, the election was very close (49.8% for Trump), so we approximate it by platforms equidistant from the median voter, $|x_{med}-x_D|=|x_{med}-x_R|$, with $R$ proposing its ideal policy, $x_R=\theta_R$ (@fig-space).
 
 ::: {#fig-space}

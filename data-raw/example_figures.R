@@ -7,7 +7,10 @@ library(ggplot2)
 
 out <- file.path("inst", "templates", "paper", "figures")
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
-save <- function(plot, name) ggsave(file.path(out, name), plot, width = 6, height = 4)
+# PDF for the PDF paper, PNG for the Word version
+save <- function(plot, name) for (ext in c("pdf", "png")) {
+  ggsave(file.path(out, paste0(name, ".", ext)), plot, width = 6, height = 4, dpi = 200)
+}
 
 sw <- starwars |> filter(!is.na(height), !is.na(mass), mass < 1000)   # drop Jabba
 heroes <- c("Darth Vader", "Luke Skywalker")
@@ -23,7 +26,7 @@ height_mass <- ggplot(sw, aes(height, mass)) +
   labs(x = "Height (cm)", y = "Mass (kg)") +
   theme_bw()
 
-save(height_mass, "example_height_mass.pdf")
+save(height_mass, "example_height_mass")
 
 # three bar charts for the 2x2 grid ------------------------------------------
 top_bar <- function(var, xlab) {
@@ -36,8 +39,8 @@ top_bar <- function(var, xlab) {
     labs(x = xlab, y = NULL)+
     theme_bw()
 }
-save(top_bar(species, "Characters"), "example_species.pdf")
-save(top_bar(homeworld, "Characters"), "example_homeworld.pdf")
+save(top_bar(species, "Characters"), "example_species")
+save(top_bar(homeworld, "Characters"), "example_homeworld")
 
 films <- starwars |>
   mutate(n_films = lengths(films)) |>
@@ -46,7 +49,7 @@ films <- starwars |>
   geom_col(fill = "grey30") +
   labs(x = "Films", y = NULL)+
   theme_bw()
-save(films, "example_films.pdf")
+save(films, "example_films")
 
 # numbers for the template tables --------------------------------------------
 descriptives <- sw |>

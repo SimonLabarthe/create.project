@@ -4,13 +4,15 @@
 \alias{compile_paper}
 \title{compile a paper to PDF, with its references}
 \usage{
-compile_paper(dir = "5_docs")
+compile_paper(dir = "5_docs", to = c("pdf", "docx"))
 }
 \arguments{
 \item{dir}{folder that contains main.tex or main.qmd}
+
+\item{to}{"pdf" or "docx" (Word, main.qmd only)}
 }
 \value{
-the path of the PDF, invisibly
+the path of the PDF or Word file, invisibly
 }
 \description{
 \code{main.tex}: runs pdflatex and Biber as many times as needed (with
@@ -21,5 +23,6 @@ of Biber, so with the button the bibliography stays empty.
 \examples{
 \dontrun{
 compile_paper("5_docs")
+compile_paper("5_docs", to = "docx")
 }
 }

@@ -1,3 +1,5 @@
+-- word count of the paper, by Andrew Heiss and Justin Landis (MIT license), v1.8.0
+-- https://github.com/andrewheiss/quarto-wordcount
 --[[
   Counts words in a document
 

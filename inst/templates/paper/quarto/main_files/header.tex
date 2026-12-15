@@ -1,0 +1,59 @@
+% =====================================================================
+% the look of the PDF: everything LaTeX lives here, not in main.qmd
+% (what must stay in main.qmd: document class, font size, paper size,
+% because LaTeX reads them before this file)
+% Quarto already loads: hyperref, xcolor, graphicx, amsmath, booktabs
+% the look of the Word version is in reference.docx
+% =====================================================================
+
+% ---- Colour of the links (change it here) ---------------------------
+\AtBeginDocument{\hypersetup{
+  colorlinks = true,
+  linkcolor  = {blue!60!green},   % sections, figures, tables
+  citecolor  = {blue!60!green},   % references
+  urlcolor   = {blue!60!green},   % web links
+  filecolor  = {blue!60!green}
+}}
+
+% ---- Page, fonts, spacing -------------------------------------------
+\usepackage[margin=3cm]{geometry}
+\usepackage{lmodern}   % vector version of the default font
+\usepackage{microtype} % better spacing and line breaks, for free
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{etoolbox}
+\AfterEndEnvironment{abstract}{\clearpage}  % new page after the abstract
+
+% ---- Figures, tables ------------------------------------------------
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+\usepackage{float}     % [H] placement when you really need it
+\usepackage{pdflscape} % \begin{landscape} for wide tables
+
+% ---- Maths, diagrams ------------------------------------------------
+\usepackage{amsmath, amssymb}
+\usepackage{tikz}      % diagrams written in LaTeX (see the DAG in main.qmd)
+\usetikzlibrary{positioning, arrows.meta, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% ---- Commands -------------------------------------------------------
+% \todo{...} prints in red: search "todo" before submitting
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+% policy line from 0 to 1 (see the formal demonstration in main.qmd)
+%   \pline{...}                 the line, with what is drawn on it
+%   \cand[colour]{x}{label}     a candidate at x
+%   \tck{x}{label}              a tick under the line
+%   \shr{from}{to}{label}       a brace under the line
+%   \dev{from}{to}{label}       an arrow above the line
+\newcommand{\pline}[1]{\par\smallskip\begin{center}\begin{tikzpicture}[x=11cm,y=1cm,font=\small]
+  \draw[thick] (0,0) -- (1,0);
+  \draw (0,0.12) -- (0,-0.12) node[below] {$0$};
+  \draw (1,0.12) -- (1,-0.12) node[below] {$1$};
+  #1
+\end{tikzpicture}\end{center}\par\smallskip}
+\newcommand{\cand}[3][black]{\fill[#1] (#2,0) circle (2.2pt); \node[above,#1] at (#2,0.08) {#3};}
+\newcommand{\tck}[2]{\draw (#1,0.12) -- (#1,-0.12) node[below] {#2};}
+\newcommand{\shr}[3]{\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (#1,-0.55) -- (#2,-0.55) node[midway,below=3pt] {#3};}
+\newcommand{\dev}[3]{\draw[-{Stealth},thick,gray] (#1,0.55) to[bend left=25] node[midway,above] {#3} (#2,0.55);}

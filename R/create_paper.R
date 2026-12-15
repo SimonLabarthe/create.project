@@ -1,22 +1,3 @@
-# ============================================================================
-# create_paper_claude.R  --  proposed version of create_paper.R (by Claude)
-#
-# WHAT CHANGED compared to create_paper.R (search "CLAUDE:" to jump to each one)
-#   1. format now defaults to "quarto" (was "latex"). why: the two things you
-#      use in every recent paper, apa.csl (reference style) and the word count
-#      (andrewheiss/wordcount Quarto extension), only exist in the Quarto
-#      template. so making Quarto the default = making them the default.
-#      LaTeX is still one argument away: create_paper(format = "latex").
-#   2. bug fix: the `subtitle` argument existed but was never sent to the
-#      template, so research.qmd kept a literal '{{subtitle}}' in the PDF.
-#      it is now passed to quarto_values() and filled in.
-#
-# HOW TO ADOPT: compare with create_paper.R, then delete create_paper.R and
-# rename this file to create_paper.R. (while both exist, R loads files in
-# alphabetical order, so this one silently wins: don't leave both.)
-# then run devtools::document() so the help page (man/) shows the new default.
-# ============================================================================
-
 # create a paper skeleton (main.tex or main.qmd + references.bib) from inst/templates/paper/
 
 #' create a paper skeleton, in LaTeX or Quarto
@@ -31,15 +12,17 @@
 #'   (the button runs BibTeX, so the references stay empty).
 #' * `format = "quarto"`: `main.qmd` (`inst/templates/paper/quarto/`), text in
 #'   Markdown, tables and numbers computed by R when the paper is rendered.
-#'   comes with `header.tex` (same look as the LaTeX paper), `apa.csl`
-#'   (reference style) and the `wordcount` extension in `_extensions/`
-#'   (prints the word count under the title) and `abbreviations.lua`: every
-#'   abbreviation listed under `abbr-list:` in the YAML becomes a link whose
-#'   full name shows on mouse hover, pointing to the table of abbreviations
-#'   built automatically before the references. `section-words.lua` prints
-#'   the words per section and subsection in the terminal at every render,
-#'   next to the targets written as `<!-- (~240-300 words) -->` comments.
-#'   render it with the Render button in RStudio.
+#'   everything it needs is in `main_files/`: `header.tex` (look of the PDF:
+#'   link colours, margins, fonts, spacing), `reference.docx` (look of the Word
+#'   version), `apa.csl` (reference style), `wordcount/` (word count under the
+#'   title) and `abbreviations.lua`: every abbreviation listed under
+#'   `abbr-list:` in the YAML becomes a link whose full name shows on mouse
+#'   hover, pointing to the table of abbreviations built automatically before
+#'   the references. `section-words.lua` prints the words per section and
+#'   subsection in the terminal at every render, next to the targets written
+#'   as `<!-- (~240-300 words) -->` comments.
+#'   render it with the Render button in RStudio (its small arrow offers PDF
+#'   or Word), or with [compile_paper()].
 #'
 #' * `type = "research"`: empirical social science (theory, hypotheses,
 #'   research design, results, robustness).
@@ -49,6 +32,7 @@
 #' @param dir         folder where the paper is written (created if needed)
 #' @param type        "research" or "software"
 #' @param title       paper title
+#' @param subtitle    paper subtitle
 #' @param author      author name
 #' @param email       author email, or NULL
 #' @param affiliation institution, or NULL
@@ -108,21 +92,13 @@ create_paper <- function(dir         = "5_docs",
       )
       parts  <- system.file("templates", "paper", "quarto", paste0(type, ".qmd"),
                             package = "create.project", mustWork = TRUE)
-      # subtitle is now passed on (it was dropped before)
       values <- quarto_values(title, subtitle, author, thanks, if (is.null(date)) "today" else date,
                               bib_style, figures_dir, repo_url, package)
-      # the LaTeX look (header.tex), the APA reference style (apa.csl),
-      # the abbreviation links (abbreviations.lua: hover = full name, click =
-      # the table), the words per section (section-words.lua, printed when
-      # rendering) and the word count extension (format: wordcount-pdf)
-      support <- c("header.tex", "abbreviations.lua", "section-words.lua", if (bib_style == "apa") "apa.csl")
-      file.copy(system.file("templates", "paper", "quarto", support, package = "create.project"),
-                dir, overwrite = FALSE)
-      if (!dir.exists(file.path(dir, "_extensions"))) {
-        fs::dir_copy(system.file("templates", "paper", "quarto", "_extensions",
-                                 package = "create.project", mustWork = TRUE),
-                     file.path(dir, "_extensions"))
-      }
+      # everything the paper needs, in one folder
+      fs::dir_copy(system.file("templates", "paper", "quarto", "main_files",
+                               package = "create.project", mustWork = TRUE),
+                   file.path(dir, "main_files"), overwrite = TRUE)
+      if (bib_style != "apa") unlink(file.path(dir, "main_files", "apa.csl"))
     } else {
       author_block <- paste(c(
         escape_latex(author),
@@ -150,13 +126,30 @@ create_paper <- function(dir         = "5_docs",
   if (!file.exists(bib_path)) {
     writeLines(c(
       "% export from Zotero (Better BibTeX) or paste entries here",
-      "% delete this example once you have real references",
+      "% delete these examples once you have real references",
       "@article{author2020,",
       "  author  = {Author, Anna},",
       "  title   = {An Example Article},",
       "  journal = {Journal of Examples},",
       "  year    = {2020}",
-      "}"
+      "}",
+      if (type == "research" && quarto) c(   # cited in the example of the appendix
+        "@article{hotelling1929,",
+        "  author  = {Hotelling, Harold},",
+        "  title   = {Stability in Competition},",
+        "  journal = {The Economic Journal},",
+        "  volume  = {39},",
+        "  number  = {153},",
+        "  pages   = {41--57},",
+        "  year    = {1929}",
+        "}",
+        "@book{downs1957,",
+        "  author    = {Downs, Anthony},",
+        "  title     = {An Economic Theory of Democracy},",
+        "  publisher = {Harper},",
+        "  address   = {New York},",
+        "  year      = {1957}",
+        "}")
     ), bib_path)
   }
 
@@ -171,21 +164,27 @@ create_paper <- function(dir         = "5_docs",
 #' `main.qmd`: renders it with Quarto (same as the Render button).
 #'
 #' @param dir folder that contains main.tex or main.qmd
-#' @return the path of the PDF, invisibly
+#' @param to  "pdf" or "docx" (Word, main.qmd only)
+#' @return the path of the PDF or Word file, invisibly
 #' @export
 #' @examples
 #' \dontrun{
 #' compile_paper("5_docs")
+#' compile_paper("5_docs", to = "docx")
 #' }
-compile_paper <- function(dir = "5_docs") {
+compile_paper <- function(dir = "5_docs", to = c("pdf", "docx")) {
+  to  <- match.arg(to)
   qmd <- file.path(dir, "main.qmd")
   tex <- file.path(dir, "main.tex")
   if (file.exists(qmd)) {
     if (!requireNamespace("quarto", quietly = TRUE)) {
       stop("open main.qmd in RStudio and click Render, or install.packages(\"quarto\")")
     }
-    quarto::quarto_render(qmd)
+    # papers made before version 0.6.0 call their format wordcount-pdf
+    old <- any(grepl(paste0("^  wordcount-", to, ":"), readLines(qmd, warn = FALSE)))
+    quarto::quarto_render(qmd, output_format = if (old) paste0("wordcount-", to) else to)
   } else if (file.exists(tex)) {
+    if (to == "docx") stop("main.tex only compiles to PDF")
     if (!requireNamespace("tinytex", quietly = TRUE)) stop("install.packages(\"tinytex\")")
     # latexmk() compiles in the working directory: move into dir, so that
     # references.bib and figures/ are found and the output lands next to main.tex
@@ -195,7 +194,7 @@ compile_paper <- function(dir = "5_docs") {
   } else {
     stop("no main.tex or main.qmd in ", dir)
   }
-  invisible(file.path(dir, "main.pdf"))
+  invisible(file.path(dir, paste0("main.", to)))
 }
 
 # values of the {{name}} placeholders in the LaTeX templates
@@ -234,7 +233,7 @@ quarto_values <- function(title, subtitle, author, thanks, date, bib_style,
     # "today" is left to Quarto, which prints the day the paper is rendered
     date          = if (identical(date, "today")) "today" else paste0("'", yaml_quote(date), "'"),
     date_iso      = format(Sys.Date()),
-    csl           = if (bib_style == "apa") "apa.csl" else paste0("https://www.zotero.org/styles/", bib_style),
+    csl           = if (bib_style == "apa") "main_files/apa.csl" else paste0("https://www.zotero.org/styles/", bib_style),
     figures_dir   = figures_dir,
     repo_url      = if (grepl("^http", repo_url)) sprintf("<%s>", repo_url) else repo_url,
     repo          = github_repo(repo_url),

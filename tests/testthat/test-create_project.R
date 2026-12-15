@@ -62,8 +62,8 @@ test_that("an existing RENV_PATHS_LIBRARY_ROOT is left alone", {
 test_that("author lands in the author field of the paper", {
   path <- new_project("research")
   qmd  <- readLines(file.path(path, "5_docs", "main.qmd"))
-  expect_true(any(grepl("^author: 'Simon Labarthe", qmd)))
-  expect_false(any(grepl("^author: 'simon.labarthe@", qmd)))
+  expect_true(any(grepl("^author: .*Your Name", qmd)))
+  expect_false(any(grepl("^author: 'gmail", qmd)))
 })
 
 # HERE: new test of the questions. local_mocked_bindings() replaces the ask_* helpers with fake answers for this test only, so nobody has to type
@@ -72,7 +72,11 @@ test_that("ask = TRUE asks the folder, the type, quarto y/n and GitHub y/n", {
   asked  <- character()
   local_mocked_bindings(
     ask_text   = function(question) folder,
-    ask_choice = function(question, choices) { asked <<- c(asked, "type"); "package" },
+    ask_choice = function(question, choices) {
+      if ("type the path" %in% choices) return("type the path")
+      asked <<- c(asked, "type")
+      "package"
+    },
     ask_yes_no = function(question, default = TRUE) { asked <<- c(asked, question); FALSE }
   )
   suppressMessages(create_project(ask = TRUE))
